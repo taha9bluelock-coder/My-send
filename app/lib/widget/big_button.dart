@@ -25,29 +25,40 @@ class BigButton extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final sizingInformation = SizingInformation(MediaQuery.sizeOf(context).width);
     final buttonWidth = width ?? (sizingInformation.isDesktop ? desktopWidth : mobileWidth);
+    final radius = BorderRadius.circular(22);
     return SizedBox(
       width: buttonWidth,
       height: 65.0,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: filled ? colorScheme.primary : colorScheme.secondaryContainerIfDark,
-          foregroundColor: filled ? colorScheme.onPrimary : colorScheme.onSecondaryContainerIfDark,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          padding: const EdgeInsets.only(left: 2, right: 2, top: 10, bottom: 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: filled ? colorScheme.primaryGradient : null,
+          boxShadow: filled ? colorScheme.primaryGlow : null,
         ),
-        onPressed: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Icon(icon),
-            FittedBox(
-              alignment: Alignment.bottomCenter,
-              child: Text(label, maxLines: 1),
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            elevation: 0,
+            shadowColor: Colors.transparent,
+            backgroundColor: filled ? Colors.transparent : colorScheme.secondaryContainerIfDark,
+            foregroundColor: filled ? colorScheme.onPrimary : colorScheme.onSecondaryContainerIfDark,
+            shape: RoundedRectangleBorder(
+              borderRadius: radius,
+              side: filled ? BorderSide.none : BorderSide(color: colorScheme.rimColor),
             ),
-          ],
+            padding: const EdgeInsets.only(left: 2, right: 2, top: 10, bottom: 8),
+          ),
+          onPressed: onTap,
+          child: Column(
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Icon(icon),
+              FittedBox(
+                alignment: Alignment.bottomCenter,
+                child: Text(label, maxLines: 1),
+              ),
+            ],
+          ),
         ),
       ),
     );

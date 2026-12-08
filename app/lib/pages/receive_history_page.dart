@@ -125,7 +125,7 @@ class ReceiveHistoryPage extends StatelessWidget {
           else
             ...entries.map((entry) {
               // The same corners as the thumbnail, which the focus highlight and ring hug.
-              const borderRadius = BorderRadius.all(Radius.circular(10));
+              const borderRadius = BorderRadius.all(Radius.circular(14));
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                 child: InkWell(

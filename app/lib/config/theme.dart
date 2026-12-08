@@ -8,7 +8,95 @@ import 'package:localsend_app/util/ui/dynamic_colors.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:yaru/yaru.dart' as yaru;
 
-final _borderRadius = BorderRadius.circular(5);
+const _fontFamily = 'IBMPlexSansArabic';
+
+/// Radius used by input fields (modern look).
+final _borderRadius = BorderRadius.circular(20);
+
+/// The Yaru theme keeps its own compact corners.
+final _yaruBorderRadius = BorderRadius.circular(5);
+
+const double _radiusCard = 28;
+const double _radiusDialog = 32;
+
+/// My Send: deep navy glass surfaces with an electric-blue / cyan glow (dark).
+final _mySendDark = ColorScheme.fromSeed(
+  seedColor: const Color(0xFF3B8CFF),
+  brightness: Brightness.dark,
+).copyWith(
+  primary: const Color(0xFF3B8CFF),
+  onPrimary: const Color(0xFF02112E),
+  primaryContainer: const Color(0xFF0A2A66),
+  onPrimaryContainer: const Color(0xFFBBD7FF),
+  secondary: const Color(0xFF8FA6CF),
+  onSecondary: const Color(0xFF030A1A),
+  secondaryContainer: const Color(0xFF0F1B38),
+  onSecondaryContainer: const Color(0xFFE6EEFF),
+  tertiary: const Color(0xFF38D4FF),
+  onTertiary: const Color(0xFF00212B),
+  tertiaryContainer: const Color(0xFF083A4A),
+  onTertiaryContainer: const Color(0xFFB5EEFF),
+  error: const Color(0xFFF87171),
+  onError: const Color(0xFF2A0707),
+  errorContainer: const Color(0xFF3A1414),
+  onErrorContainer: const Color(0xFFFFC9C9),
+  surface: const Color(0xFF030B1F),
+  onSurface: const Color(0xFFE8F0FF),
+  onSurfaceVariant: const Color(0xFF8FA3C7),
+  surfaceBright: const Color(0xFF1A2A52),
+  surfaceContainerLowest: const Color(0xFF02060F),
+  surfaceContainerLow: const Color(0xFF050E22),
+  surfaceContainer: const Color(0xFF081229),
+  surfaceContainerHigh: const Color(0xFF0C1A38),
+  surfaceContainerHighest: const Color(0xFF122349),
+  outline: const Color(0xFF6C82AD),
+  outlineVariant: const Color(0xFF1B2B52),
+  inverseSurface: const Color(0xFFE8F0FF),
+  onInverseSurface: const Color(0xFF030B1F),
+  inversePrimary: const Color(0xFF1D5FD6),
+  surfaceTint: Colors.transparent,
+  shadow: Colors.black,
+  scrim: Colors.black,
+);
+
+/// Clean light counterpart of the same design language.
+final _mySendLight = ColorScheme.fromSeed(
+  seedColor: const Color(0xFF1F6BFF),
+  brightness: Brightness.light,
+).copyWith(
+  primary: const Color(0xFF1F6BFF),
+  onPrimary: Colors.white,
+  primaryContainer: const Color(0xFFD9E7FF),
+  onPrimaryContainer: const Color(0xFF02143F),
+  secondary: const Color(0xFF4C5F85),
+  onSecondary: Colors.white,
+  secondaryContainer: const Color(0xFFE1E9F9),
+  onSecondaryContainer: const Color(0xFF0F1B33),
+  tertiary: const Color(0xFF007EA8),
+  onTertiary: Colors.white,
+  tertiaryContainer: const Color(0xFFCFF1FF),
+  onTertiaryContainer: const Color(0xFF00222E),
+  error: const Color(0xFFDC2626),
+  onError: Colors.white,
+  errorContainer: const Color(0xFFFDE0E0),
+  onErrorContainer: const Color(0xFF410909),
+  surface: const Color(0xFFF2F6FD),
+  onSurface: const Color(0xFF0B1426),
+  onSurfaceVariant: const Color(0xFF4C5F85),
+  surfaceContainerLowest: Colors.white,
+  surfaceContainerLow: const Color(0xFFF8FAFE),
+  surfaceContainer: Colors.white,
+  surfaceContainerHigh: const Color(0xFFEAF0FA),
+  surfaceContainerHighest: const Color(0xFFDFE7F5),
+  outline: const Color(0xFF7F91B5),
+  outlineVariant: const Color(0xFFD5DFF0),
+  inverseSurface: const Color(0xFF0B1426),
+  onInverseSurface: const Color(0xFFE8F0FF),
+  inversePrimary: const Color(0xFF5EA2FF),
+  surfaceTint: Colors.transparent,
+  shadow: Colors.black,
+  scrim: Colors.black,
+);
 
 ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors, {required bool isTv}) {
   final theme = colorMode == ColorMode.yaru ? _getYaruTheme(brightness) : _getLocalSendTheme(colorMode, customColor, brightness, dynamicColors);
@@ -17,21 +105,24 @@ ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness
 
 ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
   final colorScheme = _determineColorScheme(colorMode, customColor, brightness, dynamicColors);
+  final isDark = colorScheme.brightness == Brightness.dark;
+  final rim = colorScheme.rimColor;
+  final strongRim = isDark ? Colors.white.withValues(alpha: .16) : Colors.black.withValues(alpha: .14);
 
-  final lightInputBorder = OutlineInputBorder(
-    borderSide: BorderSide(color: colorScheme.secondaryContainer),
+  final inputBorder = OutlineInputBorder(
+    borderSide: BorderSide(color: rim),
     borderRadius: _borderRadius,
   );
-
-  final darkInputBorder = OutlineInputBorder(
-    borderSide: BorderSide(color: colorScheme.secondaryContainer),
+  final inputFocusedBorder = OutlineInputBorder(
+    borderSide: BorderSide(color: colorScheme.primary.withValues(alpha: .75), width: 1.5),
     borderRadius: _borderRadius,
   );
 
   // https://github.com/localsend/localsend/issues/52
-  final String? fontFamily;
+  // Plex has no CJK glyphs, so the platform fonts stay as fallback.
+  final String? platformFont;
   if (checkPlatform([TargetPlatform.windows])) {
-    fontFamily = switch (LocaleSettings.currentLocale) {
+    platformFont = switch (LocaleSettings.currentLocale) {
       AppLocale.ja => 'Yu Gothic UI',
       AppLocale.ko => 'Malgun Gothic',
       AppLocale.zhCn => 'Microsoft YaHei UI',
@@ -39,7 +130,7 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
       _ => 'Segoe UI Variable Display',
     };
   } else if (checkPlatform([TargetPlatform.linux])) {
-    fontFamily = switch (LocaleSettings.currentLocale) {
+    platformFont = switch (LocaleSettings.currentLocale) {
       AppLocale.ja => 'Noto Sans CJK JP',
       AppLocale.ko => 'Noto Sans CJK KR',
       AppLocale.zhCn => 'Noto Sans CJK SC',
@@ -47,39 +138,220 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
       _ => 'Noto Sans',
     };
   } else {
-    fontFamily = null;
+    platformFont = null;
   }
+  final fontFallback = <String>[?platformFont];
+  final baseText = TextStyle(fontFamily: _fontFamily, fontFamilyFallback: fontFallback);
+
+  const buttonPadding = EdgeInsets.symmetric(horizontal: 22, vertical: 12);
+  final buttonText = baseText.copyWith(fontSize: 14, fontWeight: FontWeight.w600);
+  final indicatorColor = colorScheme.primary.withValues(alpha: .16);
 
   return ThemeData(
     colorScheme: colorScheme,
     useMaterial3: true,
     // same density on all platforms so desktop matches mobile (defaults to compact on desktop)
     visualDensity: VisualDensity.standard,
-    navigationBarTheme: colorScheme.brightness == Brightness.dark
-        ? NavigationBarThemeData(
-            iconTheme: WidgetStateProperty.all(const IconThemeData(color: Colors.white)),
-          )
-        : null,
+    scaffoldBackgroundColor: colorScheme.surface,
+    cardColor: colorScheme.surfaceContainer,
+    fontFamily: _fontFamily,
+    fontFamilyFallback: fontFallback,
+    appBarTheme: AppBarTheme(
+      backgroundColor: colorScheme.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      titleTextStyle: baseText.copyWith(fontSize: 20, fontWeight: FontWeight.w600, color: colorScheme.onSurface),
+    ),
+    cardTheme: CardThemeData(
+      color: colorScheme.surfaceContainer,
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_radiusCard),
+        side: BorderSide(color: rim),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: colorScheme.surfaceContainerHigh,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_radiusDialog),
+        side: BorderSide(color: rim),
+      ),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: colorScheme.surfaceContainerHigh,
+      modalBackgroundColor: colorScheme.surfaceContainerHigh,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(_radiusDialog)),
+        side: BorderSide(color: rim),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: colorScheme.surfaceContainerHighest,
+      contentTextStyle: baseText.copyWith(fontSize: 14, color: colorScheme.onSurface),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: rim),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      height: 64,
+      indicatorColor: indicatorColor,
+      indicatorShape: const StadiumBorder(),
+      iconTheme: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        return IconThemeData(color: selected ? colorScheme.primary : colorScheme.onSurfaceVariant);
+      }),
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        return baseText.copyWith(
+          fontSize: 12,
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+          color: selected ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
+        );
+      }),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      indicatorColor: indicatorColor,
+      indicatorShape: const StadiumBorder(),
+      selectedIconTheme: IconThemeData(color: colorScheme.primary),
+      unselectedIconTheme: IconThemeData(color: colorScheme.onSurfaceVariant),
+      selectedLabelTextStyle: baseText.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onSurface),
+      unselectedLabelTextStyle: baseText.copyWith(fontWeight: FontWeight.w500, color: colorScheme.onSurfaceVariant),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: colorScheme.secondaryContainer,
-      border: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
-      focusedBorder: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
-      enabledBorder: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
-      contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+      fillColor: isDark ? Colors.white.withValues(alpha: .05) : colorScheme.surfaceContainerHigh,
+      border: inputBorder,
+      focusedBorder: inputFocusedBorder,
+      enabledBorder: inputBorder,
+      contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        foregroundColor: colorScheme.brightness == Brightness.dark ? Colors.white : null,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        backgroundColor: colorScheme.secondaryContainer,
+        foregroundColor: colorScheme.onSecondaryContainer,
+        shape: StadiumBorder(side: BorderSide(color: rim)),
+        padding: buttonPadding,
+        textStyle: buttonText,
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        elevation: 0,
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        shape: const StadiumBorder(),
+        padding: buttonPadding,
+        textStyle: buttonText,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        side: BorderSide(color: strongRim),
+        shape: const StadiumBorder(),
+        padding: buttonPadding,
+        textStyle: buttonText,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        textStyle: buttonText,
       ),
     ),
-    fontFamily: fontFamily,
+    toggleButtonsTheme: ToggleButtonsThemeData(
+      borderRadius: BorderRadius.circular(14),
+      borderColor: rim,
+      selectedBorderColor: colorScheme.primary.withValues(alpha: .5),
+      fillColor: indicatorColor,
+      selectedColor: colorScheme.primary,
+      textStyle: baseText.copyWith(fontWeight: FontWeight.w600),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        side: WidgetStatePropertyAll(BorderSide(color: strongRim)),
+        textStyle: WidgetStatePropertyAll(buttonText),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      shape: StadiumBorder(side: BorderSide(color: rim)),
+      labelStyle: baseText.copyWith(fontWeight: FontWeight.w500),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: colorScheme.surfaceContainerHighest,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: rim),
+      ),
+      textStyle: baseText.copyWith(fontSize: 14, color: colorScheme.onSurface),
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: rim),
+      ),
+      textStyle: baseText.copyWith(fontSize: 12, color: colorScheme.onSurface),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) {
+          return colorScheme.onSurface.withValues(alpha: .38);
+        }
+        return states.contains(WidgetState.selected) ? colorScheme.onPrimary : colorScheme.outline;
+      }),
+      trackColor: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        if (states.contains(WidgetState.disabled)) {
+          return colorScheme.onSurface.withValues(alpha: .12);
+        }
+        if (selected) {
+          return colorScheme.primary;
+        }
+        return isDark ? Colors.white.withValues(alpha: .08) : colorScheme.surfaceContainerHighest;
+      }),
+      trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+        return states.contains(WidgetState.selected) ? Colors.transparent : strongRim;
+      }),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
+      side: WidgetStateBorderSide.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return const BorderSide(color: Colors.transparent, width: 0);
+        }
+        return BorderSide(color: colorScheme.outline, width: 1.5);
+      }),
+    ),
+    sliderTheme: SliderThemeData(
+      trackHeight: 6,
+      activeTrackColor: colorScheme.primary,
+      inactiveTrackColor: isDark ? Colors.white.withValues(alpha: .1) : colorScheme.surfaceContainerHighest,
+      thumbColor: colorScheme.primary,
+      overlayColor: colorScheme.primary.withValues(alpha: .12),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: colorScheme.primary,
+      linearTrackColor: isDark ? Colors.white.withValues(alpha: .08) : colorScheme.surfaceContainerHighest,
+    ),
+    dividerTheme: DividerThemeData(color: rim, thickness: 1),
   );
 }
 
@@ -124,6 +396,20 @@ extension ThemeDataExt on ThemeData {
 }
 
 extension ColorSchemeExt on ColorScheme {
+  /// Thin glassy border used on cards, dock, dialogs.
+  Color get rimColor => brightness == Brightness.dark ? Colors.white.withValues(alpha: .09) : Colors.black.withValues(alpha: .08);
+
+  /// Blue top highlight for primary surfaces.
+  LinearGradient get primaryGradient => LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color.lerp(primary, Colors.white, .24)!, primary],
+  );
+
+  List<BoxShadow> get primaryGlow => [
+    BoxShadow(color: primary.withValues(alpha: .45), blurRadius: 22, spreadRadius: -8, offset: const Offset(0, 10)),
+  ];
+
   Color get warning {
     return Colors.orange;
   }
@@ -174,7 +460,7 @@ ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness 
 
   final colorScheme = switch (mode) {
     ColorMode.system => brightness == Brightness.light ? dynamicColors?.light : dynamicColors?.dark,
-    ColorMode.localsend => null,
+    ColorMode.localsend => brightness == Brightness.light ? _mySendLight : _mySendDark,
     ColorMode.oled => (dynamicColors?.dark ?? defaultColorScheme).copyWith(
       surface: Colors.black,
     ),
@@ -194,12 +480,12 @@ ThemeData _getYaruTheme(Brightness brightness) {
 
   final lightInputBorder = OutlineInputBorder(
     borderSide: BorderSide(color: colorScheme.secondaryContainer),
-    borderRadius: _borderRadius,
+    borderRadius: _yaruBorderRadius,
   );
 
   final darkInputBorder = OutlineInputBorder(
     borderSide: BorderSide(color: colorScheme.secondaryContainer),
-    borderRadius: _borderRadius,
+    borderRadius: _yaruBorderRadius,
   );
 
   InputDecorationThemeData;

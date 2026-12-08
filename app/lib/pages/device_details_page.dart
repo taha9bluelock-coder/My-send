@@ -200,7 +200,8 @@ class _HttpChannels extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: Theme.of(context).colorScheme.rimColor),
       ),
       color: Theme.of(context).colorScheme.secondaryContainerIfDark,
       child: Padding(

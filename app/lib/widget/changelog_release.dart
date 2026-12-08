@@ -15,7 +15,7 @@ class ChangelogReleaseCard extends StatelessWidget {
     return Card(
       margin: margin,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       color: Theme.of(context).colorScheme.secondaryContainerIfDark,
       child: child,
     );

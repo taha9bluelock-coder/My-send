@@ -13,7 +13,7 @@ class LanguagePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Translations.of(context);
     final activeLocale = context.ref.watch(settingsProvider.select((s) => s.locale));
-    const shape = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10)));
+    const shape = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(18)));
     return Scaffold(
       appBar: AppBar(
         title: Text(t.settingsTab.general.language),
@@ -44,7 +44,7 @@ class LanguagePage extends StatelessWidget {
                     ),
                     if (locale == activeLocale) ...[
                       const SizedBox(width: 10),
-                      const Icon(Icons.check_circle, color: Colors.green),
+                      Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary),
                     ],
                   ],
                 ),
