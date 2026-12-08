@@ -23,6 +23,7 @@ class _AmbientBackgroundState extends State<AmbientBackground> with SingleTicker
     if (MediaQuery.disableAnimationsOf(context)) {
       _controller.stop();
     } else if (!_controller.isAnimating) {
+            // ignore: discarded_futures
       _controller.repeat(reverse: true);
     }
   }
