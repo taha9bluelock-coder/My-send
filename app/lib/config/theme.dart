@@ -40,7 +40,7 @@ final _mySendDark = ColorScheme.fromSeed(
   onError: const Color(0xFF2A0707),
   errorContainer: const Color(0xFF3A1414),
   onErrorContainer: const Color(0xFFFFC9C9),
-  surface: const Color(0xFF030B1F),
+  surface: const Color(0xFF040A1C),
   onSurface: const Color(0xFFE8F0FF),
   onSurfaceVariant: const Color(0xFF8FA3C7),
   surfaceBright: const Color(0xFF1A2A52),
@@ -52,7 +52,7 @@ final _mySendDark = ColorScheme.fromSeed(
   outline: const Color(0xFF6C82AD),
   outlineVariant: const Color(0xFF1B2B52),
   inverseSurface: const Color(0xFFE8F0FF),
-  onInverseSurface: const Color(0xFF030B1F),
+  onInverseSurface: const Color(0xFF040A1C),
   inversePrimary: const Color(0xFF1D5FD6),
   surfaceTint: Colors.transparent,
   shadow: Colors.black,
@@ -107,7 +107,8 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
   final colorScheme = _determineColorScheme(colorMode, customColor, brightness, dynamicColors);
   final isDark = colorScheme.brightness == Brightness.dark;
   final rim = colorScheme.rimColor;
-  final strongRim = isDark ? Colors.white.withValues(alpha: .16) : Colors.black.withValues(alpha: .14);
+  final strongRim = isDark ? Colors.white.withValues(alpha: .20) : Colors.black.withValues(alpha: .14);
+  final floatShadow = isDark ? Colors.black.withValues(alpha: .55) : Colors.black.withValues(alpha: .18);
 
   final inputBorder = OutlineInputBorder(
     borderSide: BorderSide(color: rim),
@@ -154,17 +155,36 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
     visualDensity: VisualDensity.standard,
     scaffoldBackgroundColor: colorScheme.surface,
     cardColor: colorScheme.surfaceContainer,
+    // Smooth micro-interactions: soft ripples, gentle hover, fade-forward page transitions.
+    splashFactory: InkRipple.splashFactory,
+    splashColor: colorScheme.primary.withValues(alpha: .10),
+    highlightColor: colorScheme.primary.withValues(alpha: .05),
+    hoverColor: (isDark ? Colors.white : colorScheme.primary).withValues(alpha: .05),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
+    // Minimal line icons: slightly smaller, light.
+    iconTheme: IconThemeData(size: 22, color: colorScheme.onSurface),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(iconSize: 22),
+    ),
     fontFamily: _fontFamily,
     fontFamilyFallback: fontFallback,
     appBarTheme: AppBarTheme(
-      backgroundColor: colorScheme.surface,
+      backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       titleTextStyle: baseText.copyWith(fontSize: 20, fontWeight: FontWeight.w600, color: colorScheme.onSurface),
     ),
     cardTheme: CardThemeData(
-      color: colorScheme.surfaceContainer,
+      color: colorScheme.surfaceContainer.withValues(alpha: isDark ? .62 : .85),
       elevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
@@ -175,7 +195,7 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: colorScheme.surfaceContainerHigh,
+      backgroundColor: colorScheme.surfaceContainerHigh.withValues(alpha: isDark ? .94 : .96),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -184,8 +204,8 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: colorScheme.surfaceContainerHigh,
-      modalBackgroundColor: colorScheme.surfaceContainerHigh,
+      backgroundColor: colorScheme.surfaceContainerHigh.withValues(alpha: isDark ? .94 : .96),
+      modalBackgroundColor: colorScheme.surfaceContainerHigh.withValues(alpha: isDark ? .94 : .96),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       clipBehavior: Clip.antiAlias,
@@ -209,7 +229,7 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
       elevation: 0,
       height: 64,
       indicatorColor: indicatorColor,
-      indicatorShape: const StadiumBorder(),
+      indicatorShape: StadiumBorder(side: BorderSide(color: colorScheme.primary.withValues(alpha: .28))),
       iconTheme: WidgetStateProperty.resolveWith((states) {
         final selected = states.contains(WidgetState.selected);
         return IconThemeData(color: selected ? colorScheme.primary : colorScheme.onSurfaceVariant);
@@ -241,21 +261,26 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        elevation: 0,
-        shadowColor: Colors.transparent,
+        elevation: 5,
+        shadowColor: floatShadow,
+        surfaceTintColor: Colors.transparent,
         backgroundColor: colorScheme.secondaryContainer,
         foregroundColor: colorScheme.onSecondaryContainer,
-        shape: StadiumBorder(side: BorderSide(color: rim)),
+        shape: StadiumBorder(side: BorderSide(color: strongRim.withValues(alpha: .12))),
+        animationDuration: const Duration(milliseconds: 220),
         padding: buttonPadding,
         textStyle: buttonText,
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        elevation: 0,
+        elevation: 6,
+        shadowColor: colorScheme.primary.withValues(alpha: .55),
+        surfaceTintColor: Colors.transparent,
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
-        shape: const StadiumBorder(),
+        shape: StadiumBorder(side: BorderSide(color: Colors.white.withValues(alpha: .22))),
+        animationDuration: const Duration(milliseconds: 220),
         padding: buttonPadding,
         textStyle: buttonText,
       ),
@@ -274,6 +299,18 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         textStyle: buttonText,
       ),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: colorScheme.primary,
+      foregroundColor: colorScheme.onPrimary,
+      elevation: 8,
+      highlightElevation: 3,
+      hoverElevation: 12,
+      focusElevation: 10,
+      shape: StadiumBorder(side: BorderSide(color: Colors.white.withValues(alpha: .22))),
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: colorScheme.onSurfaceVariant,
     ),
     toggleButtonsTheme: ToggleButtonsThemeData(
       borderRadius: BorderRadius.circular(14),
@@ -397,7 +434,7 @@ extension ThemeDataExt on ThemeData {
 
 extension ColorSchemeExt on ColorScheme {
   /// Thin glassy border used on cards, dock, dialogs.
-  Color get rimColor => brightness == Brightness.dark ? Colors.white.withValues(alpha: .09) : Colors.black.withValues(alpha: .08);
+  Color get rimColor => brightness == Brightness.dark ? Colors.white.withValues(alpha: .13) : Colors.black.withValues(alpha: .08);
 
   /// Blue top highlight for primary surfaces.
   LinearGradient get primaryGradient => LinearGradient(
@@ -405,6 +442,34 @@ extension ColorSchemeExt on ColorScheme {
     end: Alignment.bottomCenter,
     colors: [Color.lerp(primary, Colors.white, .24)!, primary],
   );
+
+  /// Translucent fill of a glass layer (light catches the top-left edge).
+  LinearGradient get glassGradient => LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: brightness == Brightness.dark
+        ? [Colors.white.withValues(alpha: .095), Colors.white.withValues(alpha: .035)]
+        : [Colors.white.withValues(alpha: .90), Colors.white.withValues(alpha: .62)],
+  );
+
+  /// Faint highlight along the top edge of a glass layer.
+  LinearGradient get glassSheen => LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: const [0, .45],
+    colors: [Colors.white.withValues(alpha: brightness == Brightness.dark ? .06 : .35), Colors.transparent],
+  );
+
+  /// Soft floating shadow (layered: ambient glow + depth).
+  List<BoxShadow> get glassShadow => [
+    BoxShadow(color: primary.withValues(alpha: brightness == Brightness.dark ? .10 : .05), blurRadius: 30, spreadRadius: -10),
+    BoxShadow(
+      color: Colors.black.withValues(alpha: brightness == Brightness.dark ? .38 : .08),
+      blurRadius: 26,
+      spreadRadius: -10,
+      offset: const Offset(0, 14),
+    ),
+  ];
 
   List<BoxShadow> get primaryGlow => [
     BoxShadow(color: primary.withValues(alpha: .45), blurRadius: 22, spreadRadius: -8, offset: const Offset(0, 10)),

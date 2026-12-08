@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// Glass pill with a thin light border.
 class DeviceBadge extends StatelessWidget {
   final Color backgroundColor;
   final Color foregroundColor;
@@ -16,8 +17,9 @@ class DeviceBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: backgroundColor.withValues(alpha: .72),
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: foregroundColor.withValues(alpha: .28)),
       ),
       child: Text(label, style: TextStyle(color: foregroundColor)),
     );

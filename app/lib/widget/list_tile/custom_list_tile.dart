@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:localsend_app/config/theme.dart';
+import 'package:localsend_app/widget/glass/glass_card.dart';
+import 'package:localsend_app/widget/glass/pressable.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 
 class CustomListTile extends StatelessWidget {
@@ -22,42 +23,44 @@ class CustomListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const borderRadius = BorderRadius.all(Radius.circular(22));
-    final shape = RoundedRectangleBorder(
-      borderRadius: borderRadius,
-      side: BorderSide(color: Theme.of(context).colorScheme.rimColor),
-    );
-    return Card(
-      margin: EdgeInsets.zero,
-      shape: shape,
-      color: Theme.of(context).colorScheme.secondaryContainerIfDark,
-      child: InkWell(
-        onTap: onTap,
+    const shape = RoundedRectangleBorder(borderRadius: borderRadius);
+    return Pressable(
+      pressedScale: .985,
+      child: GlassCard(
         borderRadius: borderRadius,
-        child: TvFocusRing(
-          shape: shape,
-          child: Padding(
-            padding: padding,
-            child: Row(
-              children: [
-                if (icon != null) ...[
-                  icon!,
-                  const SizedBox(width: 15),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FittedBox(
-                        child: title,
-                      ),
-                      const SizedBox(height: 5),
-                      subTitle,
+        blur: 12,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: borderRadius,
+            child: TvFocusRing(
+              shape: shape,
+              child: Padding(
+                padding: padding,
+                child: Row(
+                  children: [
+                    if (icon != null) ...[
+                      icon!,
+                      const SizedBox(width: 15),
                     ],
-                  ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FittedBox(
+                            child: title,
+                          ),
+                          const SizedBox(height: 5),
+                          subTitle,
+                        ],
+                      ),
+                    ),
+                    ?trailing,
+                  ],
                 ),
-                ?trailing,
-              ],
+              ),
             ),
           ),
         ),

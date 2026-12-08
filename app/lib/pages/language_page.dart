@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/i18n.dart';
+import 'package:localsend_app/widget/glass/ambient_background.dart';
+import 'package:localsend_app/widget/glass/glass_card.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 import 'package:refena_flutter/refena_flutter.dart';
@@ -14,7 +16,9 @@ class LanguagePage extends StatelessWidget {
     final t = Translations.of(context);
     final activeLocale = context.ref.watch(settingsProvider.select((s) => s.locale));
     const shape = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(18)));
-    return Scaffold(
+    return AmbientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(t.settingsTab.general.language),
       ),
@@ -27,7 +31,13 @@ class LanguagePage extends StatelessWidget {
           ].map((locale) {
             return TvFocusRing.around(
               shape: shape,
-              child: ListTile(
+              child: GlassCard(
+                margin: const EdgeInsets.only(bottom: 8),
+                borderRadius: const BorderRadius.all(Radius.circular(18)),
+                blur: 0,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
                 shape: shape,
                 onTap: () async {
                   await context.ref.notifier(settingsProvider).setLocale(locale);
@@ -44,15 +54,19 @@ class LanguagePage extends StatelessWidget {
                     ),
                     if (locale == activeLocale) ...[
                       const SizedBox(width: 10),
-                      Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary),
+                      Icon(Icons.check_circle_outline, color: Theme.of(context).colorScheme.primary),
                     ],
                   ],
+                ),
+              ),
                 ),
               ),
             );
           }),
         ],
       ),
+      ),
     );
+
   }
 }

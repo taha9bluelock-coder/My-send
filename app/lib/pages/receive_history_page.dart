@@ -14,6 +14,7 @@ import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/widget/dialogs/file_info_dialog.dart';
 import 'package:localsend_app/widget/dialogs/history_clear_dialog.dart';
 import 'package:localsend_app/widget/file_thumbnail.dart';
+import 'package:localsend_app/widget/glass/ambient_background.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 import 'package:localsend_isolates/model/device.dart';
@@ -65,7 +66,9 @@ class ReceiveHistoryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final entries = context.watch(receiveHistoryProvider);
 
-    return Scaffold(
+    return AmbientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(t.receiveHistoryPage.title),
       ),
@@ -89,7 +92,7 @@ class ReceiveHistoryPage extends StatelessWidget {
                           final destination = context.read(settingsProvider).destination ?? await getDefaultDestinationDirectory();
                           await openFolder(folderPath: destination);
                         },
-                  icon: const Icon(Icons.folder),
+                  icon: const Icon(Icons.folder_outlined),
                   label: Text(t.receiveHistoryPage.openFolder),
                 ),
                 const SizedBox(width: 20),
@@ -110,7 +113,7 @@ class ReceiveHistoryPage extends StatelessWidget {
                             await context.redux(receiveHistoryProvider).dispatchAsync(RemoveAllHistoryEntriesAction());
                           }
                         },
-                  icon: const Icon(Icons.delete),
+                  icon: const Icon(Icons.delete_outline),
                   label: Text(t.receiveHistoryPage.deleteHistory),
                 ),
               ],
@@ -246,7 +249,8 @@ class ReceiveHistoryPage extends StatelessWidget {
               );
             }),
         ],
-      ),
+      ),      ),
     );
+
   }
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/favorite_device.dart';
 import 'package:localsend_app/pages/verify_page.dart';
@@ -12,6 +11,8 @@ import 'package:localsend_app/widget/big_button.dart';
 import 'package:localsend_app/widget/dialogs/custom_bottom_sheet.dart';
 import 'package:localsend_app/widget/dialogs/favorite_delete_dialog.dart';
 import 'package:localsend_app/widget/dialogs/favorite_edit_dialog.dart';
+import 'package:localsend_app/widget/glass/ambient_background.dart';
+import 'package:localsend_app/widget/glass/glass_card.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:localsend_isolates/isolate.dart';
 import 'package:localsend_isolates/model/device.dart';
@@ -68,7 +69,9 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
     final device = widget.device;
     final favoriteEntry = ref.watch(favoritesProvider).findDevice(device);
     final httpChannels = device.channels.whereType<HttpChannel>().toList();
-    return Scaffold(
+    return AmbientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(t.deviceDetailsPage.title),
       ),
@@ -79,7 +82,7 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               BigButton(
-                icon: favoriteEntry != null ? Icons.favorite : Icons.favorite_border,
+                icon: Icons.favorite_border,
                 label: t.deviceDetailsPage.favorite,
                 filled: favoriteEntry != null,
                 width: 120,
@@ -87,7 +90,7 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
               ),
               const SizedBox(width: 20),
               BigButton(
-                icon: Icons.verified_user,
+                icon: Icons.verified_user_outlined,
                 label: t.deviceDetailsPage.verify,
                 filled: false,
                 width: 120,
@@ -136,7 +139,7 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
               Expanded(child: Text(t.deviceDetailsPage.logs.title, style: Theme.of(context).textTheme.titleMedium)),
               IconButton(
                 tooltip: t.general.copy,
-                icon: const Icon(Icons.copy),
+                icon: const Icon(Icons.content_copy_outlined),
                 onPressed: _logs.isEmpty
                     ? null
                     : () async {
@@ -178,8 +181,9 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
               ),
             ),
         ],
-      ),
+      ),      ),
     );
+
   }
 }
 
@@ -197,13 +201,9 @@ class _HttpChannels extends StatelessWidget {
     final incoming = channels.any((c) => c.inbound != null) ? _ArrowState.works : _ArrowState.unknown;
     // The row starts with this device, so in RTL the outgoing arrow points left.
     final outgoingRightwards = Directionality.of(context) == TextDirection.ltr;
-    return Card(
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: BorderSide(color: Theme.of(context).colorScheme.rimColor),
-      ),
-      color: Theme.of(context).colorScheme.secondaryContainerIfDark,
+    return GlassCard(
+      borderRadius: BorderRadius.circular(22),
+      blur: 12,
       child: Padding(
         padding: const EdgeInsets.all(15),
         child: Column(
