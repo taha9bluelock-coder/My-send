@@ -229,7 +229,7 @@ class _AddressInputDialogState extends State<AddressInputDialog> with Refena {
                       },
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: Icon(Icons.info, color: Theme.of(context).colorScheme.warning, size: 20),
+                        child: Icon(Icons.info_outline, color: Theme.of(context).colorScheme.warning, size: 20),
                       ),
                     ),
                   ],

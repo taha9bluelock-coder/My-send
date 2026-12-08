@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/init.dart';
-import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
 import 'package:localsend_app/pages/tabs/receive_tab.dart';
@@ -11,14 +10,17 @@ import 'package:localsend_app/pages/tabs/send_tab.dart';
 import 'package:localsend_app/pages/tabs/settings_tab.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
 import 'package:localsend_app/util/native/cross_file_converters.dart';
+import 'package:localsend_app/widget/glass/ambient_background.dart';
+import 'package:localsend_app/widget/glass/glass_card.dart';
 import 'package:localsend_app/widget/responsive_builder.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 enum HomeTab {
+  // minimal line icons
   receive(Icons.wifi),
-  send(Icons.send),
-  settings(Icons.settings)
+  send(Icons.send_outlined),
+  settings(Icons.settings_outlined)
   ;
 
   const HomeTab(this.icon);
@@ -106,19 +108,22 @@ class _HomePageState extends State<HomePage> with Refena {
       },
       child: ResponsiveBuilder(
         builder: (sizingInformation) {
-          return Scaffold(
+          return AmbientBackground(
+            showSwoosh: true,
+            child: Scaffold(
+            backgroundColor: Colors.transparent,
             body: Stack(
               fit: StackFit.expand,
               children: [
-                const Positioned.fill(child: IgnorePointer(child: _GlowBackdrop())),
                 Row(
               children: [
                 if (!sizingInformation.isMobile)
-                  NavigationRail(
+                  _GlassRail(
+                    child: NavigationRail(
                     selectedIndex: vm.currentTab.index,
                     onDestinationSelected: (index) => vm.changeTab(HomeTab.values[index]),
                     extended: sizingInformation.isDesktop,
-                    backgroundColor: Theme.of(context).cardColorWithElevation,
+                    backgroundColor: Colors.transparent,
                     leading: sizingInformation.isDesktop
                         ? Column(
                             children: [
@@ -143,6 +148,7 @@ class _HomePageState extends State<HomePage> with Refena {
                         label: Text(tab.label),
                       );
                     }).toList(),
+                    ),
                   ),
                 Expanded(
                   child: SafeArea(
@@ -171,7 +177,7 @@ class _HomePageState extends State<HomePage> with Refena {
                                   alignment: Alignment.center,
                                   children: [
                                     Image.asset('assets/img/my_send_frame.png', width: 240, height: 240),
-                                    Icon(Icons.file_download, size: 96, color: Theme.of(context).colorScheme.primary),
+                                    Icon(Icons.file_download_outlined, size: 96, color: Theme.of(context).colorScheme.primary),
                                   ],
                                 ),
                                 const SizedBox(height: 30),
@@ -190,6 +196,7 @@ class _HomePageState extends State<HomePage> with Refena {
             bottomNavigationBar: sizingInformation.isMobile
                 ? _GlassDock(
                     child: NavigationBar(
+                      animationDuration: const Duration(milliseconds: 450),
                       selectedIndex: vm.currentTab.index,
                       onDestinationSelected: (index) => vm.changeTab(HomeTab.values[index]),
                       destinations: HomeTab.values.map((tab) {
@@ -198,6 +205,7 @@ class _HomePageState extends State<HomePage> with Refena {
                     ),
                   )
                 : null,
+            ),
           );
         },
       ),
@@ -225,7 +233,7 @@ class _RailIcon extends StatelessWidget {
   }
 }
 
-/// Floating pill-shaped navigation dock with a glassy rim.
+/// Floating glass dock: blurred, thin light border, soft ambient glow.
 class _GlassDock extends StatelessWidget {
   final Widget child;
 
@@ -233,83 +241,40 @@ class _GlassDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isDark = cs.brightness == Brightness.dark;
-    final radius = BorderRadius.circular(999);
     return SafeArea(
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [cs.surfaceContainerHighest, cs.surfaceContainerHigh]
-                  : [cs.surfaceContainerLowest, cs.surfaceContainerLow],
-            ),
-            border: Border.all(color: isDark ? cs.primary.withValues(alpha: .38) : cs.rimColor),
-            boxShadow: [
-              BoxShadow(color: cs.primary.withValues(alpha: isDark ? .22 : .10), blurRadius: 26, spreadRadius: -6),
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? .55 : .12),
-                blurRadius: 28,
-                spreadRadius: -8,
-                offset: const Offset(0, 12),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: radius,
-            child: child,
-          ),
+        child: GlassCard(
+          borderRadius: BorderRadius.circular(999),
+          blur: 22,
+          child: child,
         ),
       ),
     );
   }
 }
 
-/// Soft blue glow (dark theme only) plus the My Send swoosh behind the content.
-class _GlowBackdrop extends StatelessWidget {
-  const _GlowBackdrop();
+/// Side navigation as a floating glass panel (tablet / desktop).
+class _GlassRail extends StatelessWidget {
+  final Widget child;
+
+  const _GlassRail({required this.child});
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isDark = cs.brightness == Brightness.dark;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        if (isDark)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0.9, -1.05),
-                radius: 0.9,
-                colors: [cs.primary.withValues(alpha: .14), Colors.transparent],
-              ),
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(-1.0, 1.05),
-                  radius: 0.8,
-                  colors: [cs.tertiary.withValues(alpha: .08), Colors.transparent],
-                ),
-              ),
-            ),
-          ),
-        Positioned(
-          left: -160,
-          bottom: 40,
-          child: Opacity(
-            opacity: isDark ? .22 : .10,
-            child: Image.asset('assets/img/my_send_swoosh.png', width: 560),
-          ),
+    return SafeArea(
+      right: false,
+      top: false,
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: GlassCard(
+          borderRadius: BorderRadius.circular(28),
+          blur: 22,
+          child: child,
         ),
-      ],
+      ),
     );
   }
 }

@@ -6,6 +6,7 @@ import 'package:localsend_app/provider/selection/selected_sending_files_provider
 import 'package:localsend_app/util/native/cross_file_converters.dart';
 import 'package:localsend_app/util/ui/nav_bar_padding.dart';
 import 'package:localsend_app/widget/file_thumbnail.dart';
+import 'package:localsend_app/widget/glass/ambient_background.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:localsend_app/widget/sliver/sliver_pinned_header.dart';
 import 'package:localsend_isolates/model/file_type.dart';
@@ -80,7 +81,9 @@ class _ApkPickerPageState extends State<ApkPickerPage> with Refena {
     final apkParams = ref.watch(apkSearchParamProvider);
     final apkAsync = ref.watch(apkProvider);
 
-    return Scaffold(
+    return AmbientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(t.apkPickerPage.title),
         actions: [
@@ -156,7 +159,7 @@ class _ApkPickerPageState extends State<ApkPickerPage> with Refena {
                               ref.notifier(apkSearchParamProvider).setState((old) => old.copyWith(query: ''));
                               _textController.clear();
                             },
-                            icon: const Icon(Icons.clear),
+                            icon: const Icon(Icons.close),
                           )
                         : Text(apkParams.query),
                   ),
@@ -253,7 +256,7 @@ class _ApkPickerPageState extends State<ApkPickerPage> with Refena {
                               ),
                               if (apkParams.selectMultipleApps)
                                 Icon(
-                                  _selectedApps.contains(app) ? Icons.check_circle : Icons.radio_button_unchecked,
+                                  _selectedApps.contains(app) ? Icons.check_circle_outline : Icons.radio_button_unchecked,
                                   color: _selectedApps.contains(app) ? Theme.of(context).iconTheme.color : Colors.grey,
                                 ),
                             ],
@@ -280,7 +283,8 @@ class _ApkPickerPageState extends State<ApkPickerPage> with Refena {
             ),
           ],
         ),
-      ),
+      ),      ),
     );
+
   }
 }

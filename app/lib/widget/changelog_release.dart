@@ -3,6 +3,7 @@ import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/model/changelog.dart';
 import 'package:localsend_app/util/system_date_time_formatter.dart';
 import 'package:localsend_app/widget/device_bage.dart';
+import 'package:localsend_app/widget/glass/glass_card.dart';
 
 class ChangelogReleaseCard extends StatelessWidget {
   final EdgeInsets margin;
@@ -12,11 +13,9 @@ class ChangelogReleaseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return GlassCard(
       margin: margin,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      color: Theme.of(context).colorScheme.secondaryContainerIfDark,
+      blur: 12,
       child: child,
     );
   }
@@ -81,9 +80,9 @@ class ChangelogReleaseBody extends StatelessWidget {
         children: [
           if (release.notes.isNotEmpty) Text(release.notes),
           for (final (category, icon, label) in [
-            (ChangelogCategory.feature, Icons.auto_awesome, 'New features'),
+            (ChangelogCategory.feature, Icons.auto_awesome_outlined, 'New features'),
             (ChangelogCategory.security, Icons.shield_outlined, 'Security'),
-            (ChangelogCategory.performance, Icons.speed, 'Performance'),
+            (ChangelogCategory.performance, Icons.speed_outlined, 'Performance'),
             (ChangelogCategory.fix, Icons.bug_report_outlined, 'Bug fixes'),
             (ChangelogCategory.other, Icons.more_horiz, 'Other'),
           ])
